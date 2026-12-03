@@ -1,50 +1,12 @@
 ---
 name: research
-description: 궁금한 점 하나를 공식 문서, 원본 코드, 논문 같은 1차 자료로 확인하고, 주장마다 출처를 단 마크다운 문서로 저장한다. 사용자가 /research를 입력하거나, "출처 찾아줘", "사실인지 확인해줘", "공식 문서 기준으로 알려줘"라고 할 때 쓴다. 여러 출처를 비교해 긴 종합 보고서를 쓰는 일은 deep-research 스킬을 쓴다.
+description: Investigate a question against high-trust primary sources and capture the findings as a Markdown file in the repo. Use when the user wants a topic researched, docs or API facts gathered, or reading legwork delegated to a background agent.
 ---
 
-# Research: 1차 자료로 확인하고 출처를 단 문서 만들기
+Spin up a **background agent** to do the research, so you keep working while it reads. Start it with a fresh context window.
 
-## 원칙
+Its job:
 
-- **1차 자료를 우선한다.** 공식 문서, 원본 코드, 표준 명세, 논문, 공식 발표. 블로그, 요약 기사, 커뮤니티 글은 1차 자료를 찾는 단서로만 쓰고, 그것만으로는 사실이라고 쓰지 않는다.
-- **모든 주장에 출처를 붙인다.** 출처 없는 문장은 "확인 못 함"으로 표시한다.
-- **기억으로 채우지 않는다.** 자료를 직접 읽지 못했으면 그렇다고 쓴다.
-
-## 순서
-
-1. **질문을 한 문장으로 정한다.** 모호하면 사용자에게 한 번만 묻는다.
-2. **백그라운드에서 조사한다.** Agent 도구가 있으면 조사 에이전트를 백그라운드로 띄워 본 대화를 막지 않는다. 에이전트에게는 질문, 1차 자료 우선 원칙, 아래 문서 형식을 그대로 전달한다. 도구가 없으면 직접 조사한다.
-3. **자료를 찾는다.**
-   - 코드 관련: 저장소 안의 실제 코드와 설정을 먼저 읽는다 (`파일:줄번호`로 인용).
-   - 라이브러리/서비스: 공식 문서와 원본 저장소.
-   - 사실/수치: 원 발표처, 논문, 공식 통계.
-4. **교차 확인한다.** 중요한 주장은 가능하면 서로 다른 출처 2곳으로 확인한다. 출처끼리 다르면 둘 다 적고 차이를 설명한다.
-5. **문서로 저장한다.** `research/YYYY-MM-DD-주제.md`에 저장하고 경로와 핵심 결론 3줄을 사용자에게 알려준다. 커밋은 사용자가 요청할 때만 한다.
-
-## 문서 형식
-
-```markdown
-# <질문>
-조사일: YYYY-MM-DD
-
-## 결론
-- 핵심 답 1~3줄. 각 줄 끝에 [1], [2] 같은 출처 번호.
-
-## 근거
-- 주장 [1]
-- 주장 [2]
-
-## 확인하지 못한 것
-- 무엇을, 왜 확인하지 못했는지 (예: 사이트 접속 차단, 자료 없음).
-
-## 출처
-1. 제목 — URL 또는 파일:줄번호 (확인일, 1차/2차 자료 구분)
-2. …
-```
-
-## 품질 기준
-
-- 결론의 모든 문장에 출처 번호가 있다.
-- 접속하지 못한 자료, 추측, 오래된 자료는 숨기지 않고 표시한다.
-- 중학생도 이해할 수 있는 말로 쓴다. 전문 용어는 처음 나올 때 한 번 풀어 쓴다.
+1. Investigate the question against **primary sources** (official docs, source code, specs, first-party APIs), not a secondary write-up of them. Follow every claim back to the source that owns it.
+2. Write the findings to a single Markdown file, citing each claim's source.
+3. Save it where the repo already keeps such notes; match the existing convention, and if there is none, put it somewhere sensible and say where.

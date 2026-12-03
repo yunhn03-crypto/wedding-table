@@ -1,57 +1,16 @@
 ---
 name: handoff
-description: 지금까지의 대화와 작업을 새 대화(다른 세션이나 다른 AI)로 넘기는 문서 한 장으로 줄여 파일로 저장한다. 사용자가 /handoff를 입력하거나, "인수인계 문서 만들어줘", "새 대화로 넘길게", "지금까지 정리해줘"라고 할 때, 또는 대화가 길어져 맥락이 넘칠 것 같을 때 쓴다.
+description: Compact the current conversation into a handoff document for another agent to pick up.
+argument-hint: "What will the next session be used for?"
+disable-model-invocation: true
 ---
 
-# Handoff: 새 대화로 넘기는 인수인계 문서
+Write a handoff document summarising the current conversation so a fresh agent can continue the work. Save to the temporary directory of the user's OS (`$TMPDIR`, else `/tmp`; `%TEMP%` on Windows) - not the current workspace.
 
-새 대화에서 이 문서만 읽고 처음부터 다시 설명하지 않아도 작업을 이어갈 수 있게 만든다.
+Include a "suggested skills" section in the document, naming which skills the next agent should call the Skill tool for.
 
-## 순서
+Do not duplicate content already captured in other artifacts (specs, plans, ADRs, issues, commits, diffs). Reference them by path or URL instead.
 
-1. **사실부터 모은다.** 기억에만 의존하지 않는다. 다음을 직접 확인한다.
-   - `git status`, `git branch --show-current`, `git log --oneline -10`
-   - 이번 대화에서 바꾼 파일과 아직 커밋하지 않은 변경
-   - 마지막으로 실행한 테스트나 확인 결과 (통과/실패/안 함)
-2. **아래 형식으로 문서를 쓴다.** 짧고 구체적으로 쓴다. 파일은 `경로:줄번호`로 가리킨다.
-3. **민감 정보는 가린다.** 비밀번호, API 키, 토큰, 개인 연락처, 이메일, 주소, 하객 실명 같은 개인정보는 `[가림]`으로 바꾼다. 필요하면 "어디에 있는지"만 적는다 (예: "Cloudinary 키는 환경 변수에 있음").
-4. **파일로 저장한다.** `.claude/handoffs/YYYY-MM-DD-주제.md`에 저장하고 경로를 사용자에게 알려준다. 커밋은 사용자가 요청할 때만 한다.
-5. **새 대화에 붙일 첫 문장을 준다.** 예: "`.claude/handoffs/2026-12-03-식순.md`를 읽고 '다음 할 일' 1번부터 이어서 해줘."
+Redact any sensitive information, such as API keys, passwords, or personally identifiable information.
 
-## 문서 형식
-
-```markdown
-# 인수인계: <주제>
-작성: YYYY-MM-DD · 브랜치: <branch> · 마지막 커밋: <hash 제목>
-
-## 목표
-사용자가 최종적으로 원하는 것 1~3줄.
-
-## 지금까지 한 일
-- 결과 위주로. 커밋 해시가 있으면 함께.
-
-## 확정된 결정과 이유
-- 결정 → 이유. (다시 논의하지 않도록)
-
-## 시도했지만 버린 것
-- 방법 → 버린 이유.
-
-## 현재 상태
-- 커밋 안 된 변경, 실패 중인 테스트, 확인하지 못한 것.
-
-## 다음 할 일
-1. 가장 먼저 할 일 (구체적인 파일과 동작)
-2. …
-
-## 주의할 점
-- 사용자 선호(말투, 형식, 금지 사항), 환경 제약(막힌 네트워크 등).
-
-## 다음에 쓸 스킬
-- 예: 요구사항이 모호하면 /grill-me, 사실 확인이 필요하면 /research.
-```
-
-## 품질 기준
-
-- 이 문서만 읽은 사람이 "무엇을, 어디서부터, 왜" 이어서 할지 알 수 있어야 한다.
-- 대화 내용을 시간순으로 옮겨 적지 않는다. 결과, 결정, 다음 할 일만 남긴다.
-- 확인하지 못한 것은 확인했다고 쓰지 않는다.
+If the user passed arguments, treat them as a description of what the next session will focus on and tailor the doc accordingly.
