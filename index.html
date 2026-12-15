@@ -581,6 +581,7 @@
       let drag = null;
       let rotateDrag = null;
       let suppressNextClick = false;
+      let pressedTableId = null; // 마지막으로 누른 가든 테이블 (포인터 캡처로 클릭이 도면에 가도 지우기 위해)
 
       function el(tag, attrs, parent){
         const node = document.createElementNS(NS, tag);
@@ -704,6 +705,7 @@
             e.stopPropagation();
             const p = svgPoint(e.clientX,e.clientY);
             drag = {id:table.id,dx:p.x-table.x,dy:p.y-table.y,startX:p.x,startY:p.y,moved:false};
+            pressedTableId = table.id;
             setSelectedGarden(table.id);
             try{svg.setPointerCapture(e.pointerId);}catch(err){}
           });
@@ -711,6 +713,7 @@
           g.addEventListener('click', e => {
             e.preventDefault();
             e.stopPropagation();
+            pressedTableId = null;
             if(suppressNextClick){
               suppressNextClick = false;
               return;
@@ -2365,10 +2368,23 @@
         }
       });
 
+      // 테이블이 아닌 곳을 누르면 '누른 테이블'을 비운다 (테이블은 pointerdown 전파를 막는다)
+      svg.addEventListener('pointerdown',() => {pressedTableId = null;});
+
       svg.addEventListener('click',e => {
         if(state.floor !== 'garden') return;
+        const pressed = pressedTableId;
+        pressedTableId = null;
         if(suppressNextClick){
           suppressNextClick = false;
+          return;
+        }
+        // 테이블을 누르면 포인터 캡처 때문에 클릭이 테이블 대신 도면(svg)으로 올 수 있다: 그때도 그 테이블을 지운다
+        if(pressed !== null){
+          state.garden.tables = state.garden.tables.filter(t => t.id !== pressed);
+          state.garden.selectedId = null;
+          renumberGarden();
+          renderAll();
           return;
         }
         if(e.target.closest && e.target.closest('.garden-table')) return;
